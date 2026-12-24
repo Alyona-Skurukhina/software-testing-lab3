@@ -1,6 +1,5 @@
 name: Automated Tests CI
 
-# Запуск пайплайна при отправке коммитов и создании Pull Request в основную ветку
 on:
   push:
     branches: [main]
@@ -14,28 +13,28 @@ jobs:
   python-unit-tests:
     name: Python Pytest & Coverage
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./python
 
     steps:
-      # Клонирование репозитория на раннер GitHub
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      # Настройка окружения Python и кэширование зависимостей pip
       - name: Setup Python environment
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: python/requirements.txt
 
-      # Установка тестовых фреймворков
       - name: Install project dependencies
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
-      # Запуск тестов со сбором статистики покрытия ветвей и строк
       - name: Run pytest with coverage
+        env:
+          PYTHONPATH: .
         run: python -m coverage run --branch --source=src -m pytest -v
 
-      # Проверка минимального порога покрытия (80%)
       - name: Enforce minimum 80% coverage
         run: python -m coverage report -m --fail-under=80
